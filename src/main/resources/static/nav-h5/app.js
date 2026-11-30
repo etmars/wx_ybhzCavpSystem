@@ -871,18 +871,16 @@ function headingForMapIcon(trueNorthHeading) {
   return (((trueNorthHeading || 0) - MAP_BEARING) % 360 + 360) % 360;
 }
 
-/** 对标 Android lookahead：MainActivity.NAV_CAMERA_ROUTE_LOOKAHEAD_M = 10 */
-const BEAM_ROUTE_LOOKAHEAD_M = 10;
-
 /**
- * 光束方向（对标 Android userBeamBearingDeg）：脚下路径前向弦，不读 IMU/融合朝向。
- * 路线点与图层同处图纸 CRS，弦向可直接作为 icon-rotate。
+ * 光束方向（对标 Android NavRouteBearing.beamBearingDeg）：脚下路段切线，不读 IMU。
+ * 不用 10m 前瞻。室内弯前前瞻会指到下一条巷道，竖屏里光束相对路径偏约 90°。
  * 无路线时才退回传入的朝向。
  */
 function beamBearingForIcon(prog, fallbackTrueNorth) {
-  if (routePoints.length >= 2 && routeMetrics && routeMetrics.total > 0) {
+  if (routePoints.length >= 2 && routeMetrics && routeMetrics.total > 0
+    && window.NavGeo.beamBearingDeg) {
     const p = Number.isFinite(prog) && prog >= 0 ? prog : 0;
-    const br = window.NavGeo.forwardChordBearingDeg(routePoints, p, BEAM_ROUTE_LOOKAHEAD_M, routeMetrics);
+    const br = window.NavGeo.beamBearingDeg(routePoints, p, routeMetrics);
     if (Number.isFinite(br)) return ((br % 360) + 360) % 360;
   }
   return headingForMapIcon(fallbackTrueNorth);
