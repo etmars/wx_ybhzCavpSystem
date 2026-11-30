@@ -182,22 +182,6 @@
     return bearingDegrees(a, b);
   }
 
-  /**
-   * 对齐 Android NavRouteBearing.beamBearingDeg：脚下路段切线，不前瞻。
-   * 10m 弦向在室内弯前会指到下一条巷道，竖屏 route-up 下光束偏约 90°。
-   */
-  function beamBearingDeg(polyline, progressMeters, metrics) {
-    if (!polyline || polyline.length < 2) return 0;
-    const m = metrics || buildRouteMetrics(polyline);
-    if (!(m.total > 0) || !m.cumulative) return bearingDegrees(polyline[0], polyline[1]);
-    return segmentBearingSkippingShort(
-      polyline,
-      m.cumulative,
-      Math.max(0, progressMeters || 0),
-      0.8,
-    );
-  }
-
   /** 图纸北系 → 真北（罗盘）。MapLibre 相机应直接用 route 前向角，勿叠加 mapN。 */
   function cameraBearingFromRouteDeg(routeMapRelDeg, mapNorthBearingDeg) {
     return ((routeMapRelDeg + (mapNorthBearingDeg || 0)) + 360) % 360;
@@ -241,7 +225,6 @@
     routeSegmentBearingAtDistance,
     routeForwardBearingAtProgress,
     forwardChordBearingDeg,
-    beamBearingDeg,
     cameraBearingFromRouteDeg,
     elevationAtRouteDistance,
   };
