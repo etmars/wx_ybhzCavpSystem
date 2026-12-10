@@ -536,7 +536,7 @@ function buildDirectionArrows(routePoints, maxArrows = 14) {
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [pt.longitude, pt.latitude] },
       properties: {
-        bearing: G.routeSegmentBearingAtDistance(routePoints, atMeters, m),
+        bearing: G.routeForwardBearingAtProgress(routePoints, atMeters, m),
         atMeters,
       },
     });

@@ -10,7 +10,8 @@ window.NavTuning = {
   NAV_PADDING_BOTTOM: 180,
   /** 蓝点固定落在屏幕纵向该比例处：0.5 居中，0.71 即距底边 29% */
   NAV_PUCK_SCREEN_RATIO: 0.71,
-  NAV_CAMERA_ROUTE_LOOKAHEAD_M: 8,
+  /** 光束、路线箭头、镜头共用：沿路径向前 3 米，取所在线段朝向 */
+  NAV_CAMERA_ROUTE_LOOKAHEAD_M: 3,
   NAV_CAMERA_BEARING_ALPHA: 0.12,
   NAV_CAMERA_MIN_MOVE_M: 1.5,
   NAV_CAMERA_MIN_BEARING_DELTA_DEG: 2,

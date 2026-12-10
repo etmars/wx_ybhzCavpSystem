@@ -790,10 +790,18 @@ function updateNavCamera(loc, cameraBearing, force, navParked, smooth) {
  * bearing 与路线点同处图纸 CRS（+lat=图北），直接用路线前向角。
  * map_bearing（如 ziguang=327°）是罗盘真北偏移，叠进去会把路径拧斜。
  */
-function previewCameraBearing() {
+function pathDirectionDeg(progressMeters) {
   if (routePoints.length < 2) return 0;
-  const br = window.NavGeo.routeForwardBearingAtProgress(routePoints, 0, routeMetrics);
-  return Number.isFinite(br) ? br : 0;
+  const br = window.NavGeo.routeForwardBearingAtProgress(
+    routePoints,
+    Number.isFinite(progressMeters) && progressMeters >= 0 ? progressMeters : 0,
+    routeMetrics,
+  );
+  return Number.isFinite(br) ? ((br % 360) + 360) % 360 : 0;
+}
+
+function previewCameraBearing() {
+  return pathDirectionDeg(0);
 }
 
 /**
@@ -871,19 +879,13 @@ function headingForMapIcon(trueNorthHeading) {
   return (((trueNorthHeading || 0) - MAP_BEARING) % 360 + 360) % 360;
 }
 
-/** 对标 Android lookahead：MainActivity.NAV_CAMERA_ROUTE_LOOKAHEAD_M = 10 */
-const BEAM_ROUTE_LOOKAHEAD_M = 10;
-
 /**
- * 光束方向（对标 Android userBeamBearingDeg）：脚下路径前向弦，不读 IMU/融合朝向。
- * 路线点与图层同处图纸 CRS，弦向可直接作为 icon-rotate。
- * 无路线时才退回传入的朝向。
+ * 光束与镜头、路线箭头同一套：沿路径向前 3 米，取所在线段朝向。
+ * 不用脚下短切线，也不用弦向。无路线时才退回传入的朝向。
  */
 function beamBearingForIcon(prog, fallbackTrueNorth) {
   if (routePoints.length >= 2 && routeMetrics && routeMetrics.total > 0) {
-    const p = Number.isFinite(prog) && prog >= 0 ? prog : 0;
-    const br = window.NavGeo.forwardChordBearingDeg(routePoints, p, BEAM_ROUTE_LOOKAHEAD_M, routeMetrics);
-    if (Number.isFinite(br)) return ((br % 360) + 360) % 360;
+    return pathDirectionDeg(prog);
   }
   return headingForMapIcon(fallbackTrueNorth);
 }
