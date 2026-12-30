@@ -122,7 +122,13 @@
 
   function applyTheme(map, themeName, mapIds, primaryMapId) {
     if (map && typeof map.setTheme === 'function' && window.AvpMapWeb) {
-      const theme = themeName === 'light' ? AvpMapWeb.lightTheme : AvpMapWeb.darkTheme;
+      const day = themeName === 'light';
+      const base = day ? AvpMapWeb.lightTheme : AvpMapWeb.darkTheme;
+      // 仅导航页启用立体光照，保留 SDK 的原始配色和其他页面的默认光源。
+      const theme = {
+        ...base,
+        light: { mode: 'relief', azimuth: 100, polar: 60, intensity: day ? 0.60 : 0.54 },
+      };
       map.setTheme(theme);
       return theme;
     }
